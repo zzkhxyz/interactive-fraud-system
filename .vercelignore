@@ -1,0 +1,8 @@
+backend/
+ml/
+tests/
+.github/
+work/
+Dockerfile
+docker-compose.yml
+*.db
