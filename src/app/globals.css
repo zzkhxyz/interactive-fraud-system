@@ -3787,9 +3787,6 @@ td .badge {
   .chart-grid:not(.equal) {
     grid-template-columns: minmax(0, 1fr);
   }
-  .risk-panel {
-    display: none;
-  }
   .workspace-switch strong {
     font-size: 10px;
   }
