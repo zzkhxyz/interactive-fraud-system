@@ -1,0 +1,8 @@
+node_modules
+.next
+.git
+.vercel
+work
+ml/artifacts
+__pycache__
+*.pyc

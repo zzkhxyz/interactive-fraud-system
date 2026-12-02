@@ -137,7 +137,11 @@ function Dialog({
     const previous = document.activeElement as HTMLElement;
     const original = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    ref.current?.focus();
+    const firstControl = ref.current?.querySelector<HTMLElement>(
+      "button, input, select, textarea",
+    );
+    if (firstControl) firstControl.focus();
+    else ref.current?.focus();
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
       if (e.key === "Tab") {
@@ -226,13 +230,15 @@ export default function Workspace() {
     rulesRef = useRef(rules),
     soundRef = useRef(sound),
     lastNotification = useRef(0),
-    persistError = useRef(false);
+    persistError = useRef(false),
+    preferencesLoaded = useRef(false);
   const update = useCallback((next: Session) => {
     sessionRef.current = next;
     setSession(next);
   }, []);
   useEffect(() => {
     rulesRef.current = rules;
+    if (!preferencesLoaded.current) return;
     try {
       localStorage.setItem("fw-rules", JSON.stringify(rules));
     } catch {}
@@ -263,6 +269,7 @@ export default function Workspace() {
           if (r) setRules(JSON.parse(r));
           setDark(localStorage.getItem("fw-theme") === "dark");
         } catch {}
+        preferencesLoaded.current = true;
         let saved: Session[] = [];
         try {
           saved = await loadSessions();
@@ -343,6 +350,7 @@ export default function Workspace() {
     const connect = () => {
       socket = new WebSocket(apiURL.replace(/^http/, "ws") + "/ws/" + sid);
       socket.onopen = async () => {
+        setError("");
         try {
           const data = await request("/simulations/" + sid + "?limit=1000");
           if (disposed || sessionRef.current?.id !== sid) return;
@@ -457,10 +465,28 @@ export default function Workspace() {
   }, [model, notify, persist, update]);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
+    if (!preferencesLoaded.current) return;
     try {
       localStorage.setItem("fw-theme", dark ? "dark" : "light");
     } catch {}
   }, [dark]);
+  useEffect(() => {
+    const searchShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPage("transactions");
+        setMobile(false);
+        setFilter("all");
+        setQuery("");
+        setCurrent(1);
+        requestAnimationFrame(() =>
+          document.getElementById("tx-search")?.focus(),
+        );
+      }
+    };
+    document.addEventListener("keydown", searchShortcut);
+    return () => document.removeEventListener("keydown", searchShortcut);
+  }, []);
   const go = (p: Page) => {
     setPage(p);
     setMobile(false);

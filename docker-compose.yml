@@ -1,0 +1,35 @@
+services:
+  frontend:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://fraudwatch:${POSTGRES_PASSWORD:-synthetic-local-only}@postgres:5432/fraudwatch
+      CORS_ORIGINS: http://localhost:3000
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: fraudwatch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-synthetic-local-only}
+      POSTGRES_DB: fraudwatch
+    volumes:
+      - fraudwatch-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fraudwatch"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  fraudwatch-data:

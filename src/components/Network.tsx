@@ -17,6 +17,7 @@ export default function Network({
   const [account, setAccount] = useState("");
   const filtered = transactions.filter(
     (t) =>
+      t.type === "Перевод" &&
       (!onlyRisk || t.risk >= 30) &&
       (!range || t.time > Date.now() - range * 60000),
   );
