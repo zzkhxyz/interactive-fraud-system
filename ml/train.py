@@ -57,6 +57,9 @@ def main():
     artifacts=ROOT/'ml'/'artifacts';artifacts.mkdir(exist_ok=True)
     joblib.dump({'classifier':model,'anomaly':anomaly,'threshold':threshold,'features':FEATURES},artifacts/'model.joblib')
     (ROOT/'ml'/'model-card.json').write_text(json.dumps({k:v for k,v in result.items() if k not in ['trees','isolation']},indent=2),encoding='utf-8')
+    fixture_x=x[test][:40]
+    fixtures=[{'features':row.tolist(),'probability':float(p),'anomaly':float(a)} for row,p,a in zip(fixture_x,model.predict_proba(fixture_x)[:,1],-anomaly.score_samples(fixture_x))]
+    (ROOT/'tests'/'parity.json').write_text(json.dumps(fixtures),encoding='utf-8')
     print(json.dumps({'test':result['test'],'threshold':threshold}))
 
 if __name__=='__main__': main()
